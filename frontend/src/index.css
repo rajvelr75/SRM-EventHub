@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-srm-primary: #0C4DA2;
+  --color-srm-bgBlue: #E6F2FF;
+  --color-srm-yellow: #F9B001;
+  --color-srm-gold: #E4B316;
+  --color-srm-white: #FFFFFF;
+  --color-srm-bgWhite: #F6F6F6;
+  --color-srm-bgGrey: #E8E8E8;
+  --color-srm-lightBlue: #E0E8F2;
+  --color-srm-darkGrey: #313131;
+
+  --color-status-planned: #3b82f6;
+  --color-status-happening: #10b981;
+  --color-status-completed: #6366f1;
+  --color-status-cancelled: #ef4444;
+  --color-status-postponed: #f59e0b;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --shadow-soft: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+@layer base {
+  body {
+    @apply bg-srm-bgWhite text-srm-darkGrey font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-soft;
+  }
+}
