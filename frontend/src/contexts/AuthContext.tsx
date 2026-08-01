@@ -18,6 +18,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const fetchUser = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
       try {
         const { data } = await api.get('/auth/me');
         if (data.success && data.user) {
@@ -25,6 +30,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       } catch (error) {
         console.error('No valid session found');
+        localStorage.removeItem('token');
       } finally {
         setIsLoading(false);
       }
@@ -42,6 +48,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error('Logout failed', error);
     } finally {
+      localStorage.removeItem('token');
       setUser(null);
     }
   };

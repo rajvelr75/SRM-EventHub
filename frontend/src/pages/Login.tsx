@@ -32,7 +32,8 @@ const Login = () => {
     try {
       setServerError('');
       const response = await api.post('/auth/login', data);
-      if (response.data.success && response.data.user) {
+      if (response.data.success && response.data.token) {
+        localStorage.setItem('token', response.data.token);
         login(response.data.user);
         navigate(from, { replace: true });
       }
