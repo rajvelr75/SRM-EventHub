@@ -5,12 +5,12 @@ import { io } from '../server';
 import { AuthRequest } from '../middlewares/auth.middleware';
 
 // Events Columns: Event Name | College | Department | Date | Status | Link
-// EventMappings Columns: Event ID | Event Name | Date
+// EventIDs Columns: Event ID | Event Name | Date
 
 export const getAllEvents = async (req: Request, res: Response) => {
   try {
     const eventRows = await GoogleSheetsService.readSheet('Events');
-    const mappingRows = await GoogleSheetsService.readSheet('EventMappings');
+    const mappingRows = await GoogleSheetsService.readSheet('EventIDs');
     
     // Skip header row
     const events = eventRows.slice(1).map((row, index) => {
@@ -56,7 +56,7 @@ export const createEvent = async (req: AuthRequest, res: Response) => {
     ];
 
     await GoogleSheetsService.appendRow('Events', newEventRow);
-    await GoogleSheetsService.appendRow('EventMappings', newMappingRow);
+    await GoogleSheetsService.appendRow('EventIDs', newMappingRow);
 
     // Notify clients
     io.emit('event_added', { eventId, name: event.name });
@@ -73,7 +73,7 @@ export const updateEvent = async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
     const updates = req.body;
     
-    const mappingRows = await GoogleSheetsService.readSheet('EventMappings');
+    const mappingRows = await GoogleSheetsService.readSheet('EventIDs');
     const rowIndex = mappingRows.findIndex(row => row[0] === id);
 
     if (rowIndex === -1) {
@@ -103,7 +103,7 @@ export const updateEvent = async (req: AuthRequest, res: Response) => {
     // rowIndex is 0-indexed in JS array. In Sheets, it's 1-indexed. Header is row 1.
     // So rowIndex 1 in JS array is row 2 in Sheets.
     await GoogleSheetsService.updateRow('Events', rowIndex + 1, updatedEventRow);
-    await GoogleSheetsService.updateRow('EventMappings', rowIndex + 1, updatedMappingRow);
+    await GoogleSheetsService.updateRow('EventIDs', rowIndex + 1, updatedMappingRow);
 
     io.emit('event_updated', { eventId: id, name: updatedEventRow[0] });
 
@@ -117,7 +117,7 @@ export const updateEvent = async (req: AuthRequest, res: Response) => {
 export const deleteEvent = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const mappingRows = await GoogleSheetsService.readSheet('EventMappings');
+    const mappingRows = await GoogleSheetsService.readSheet('EventIDs');
     const rowIndex = mappingRows.findIndex(row => row[0] === id);
 
     if (rowIndex === -1) {
@@ -126,7 +126,7 @@ export const deleteEvent = async (req: AuthRequest, res: Response) => {
 
     // rowIndex in JS array corresponds to the 0-based row index in Google Sheets batchUpdate
     await GoogleSheetsService.deleteRow('Events', rowIndex);
-    await GoogleSheetsService.deleteRow('EventMappings', rowIndex);
+    await GoogleSheetsService.deleteRow('EventIDs', rowIndex);
 
     io.emit('event_deleted', { eventId: id });
 
@@ -144,7 +144,7 @@ export const bulkDeleteEvents = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ success: false, error: 'Invalid or empty ids array' });
     }
 
-    const mappingRows = await GoogleSheetsService.readSheet('EventMappings');
+    const mappingRows = await GoogleSheetsService.readSheet('EventIDs');
     
     const rowIndices: number[] = [];
     ids.forEach(id => {
@@ -159,7 +159,7 @@ export const bulkDeleteEvents = async (req: AuthRequest, res: Response) => {
     }
 
     await GoogleSheetsService.deleteRows('Events', rowIndices);
-    await GoogleSheetsService.deleteRows('EventMappings', rowIndices);
+    await GoogleSheetsService.deleteRows('EventIDs', rowIndices);
 
     io.emit('events_bulk_deleted', { count: ids.length });
 

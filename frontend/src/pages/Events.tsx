@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   createColumnHelper, 
@@ -168,27 +168,28 @@ const Events = () => {
         if (!cellValue) return false;
         
         // Handle date ranges safely by splitting on ' - ' (with spaces) or ' to '
-        // E.g., "28/08/2026 - 01/09/2026" -> "28/08/2026"
-        // E.g., "10-08-2026" -> "10-08-2026"
         let startDateStr = cellValue.split(' - ')[0].trim();
         if (startDateStr.includes(' to ')) {
           startDateStr = startDateStr.split(' to ')[0].trim();
         }
         
+        let parsedDate = new Date(startDateStr);
         // Handle DD/MM/YYYY or DD-MM-YYYY
         const parts = startDateStr.split(/[\/\-]/);
         if (parts.length >= 3) {
-          const monthNum = parseInt(parts[1], 10);
-          return monthNum === parseInt(filterValue, 10);
+          const day = parseInt(parts[0], 10);
+          const month = parseInt(parts[1], 10) - 1;
+          const year = parseInt(parts[2], 10);
+          parsedDate = new Date(year, month, day);
         }
         
-        // Fallback for standard date parsing only if it's not DD/MM/YYYY
-        const dateObj = new Date(startDateStr);
-        if (!isNaN(dateObj.getTime())) {
-          return (dateObj.getMonth() + 1) === parseInt(filterValue, 10);
-        }
+        if (isNaN(parsedDate.getTime())) return false;
+
+        const mm = String(parsedDate.getMonth() + 1).padStart(2, '0');
+        const yyyy = parsedDate.getFullYear();
+        const rowMonthYear = `${yyyy}-${mm}`;
         
-        return false;
+        return rowMonthYear === filterValue;
       }
     }),
     columnHelper.accessor('link', {
@@ -278,6 +279,36 @@ const Events = () => {
     return true;
   });
 
+  const availableMonths = useMemo(() => {
+    if (!events) return [];
+    const monthsSet = new Set<string>();
+    
+    events.forEach((e: any) => {
+      if (!e.date) return;
+      let startDateStr = e.date.split(' - ')[0].trim();
+      if (startDateStr.includes(' to ')) {
+        startDateStr = startDateStr.split(' to ')[0].trim();
+      }
+      
+      let parsedDate = new Date(startDateStr);
+      const parts = startDateStr.split(/[\/\-]/);
+      if (parts.length >= 3) {
+        const day = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10) - 1;
+        const year = parseInt(parts[2], 10);
+        parsedDate = new Date(year, month, day);
+      }
+      
+      if (!isNaN(parsedDate.getTime())) {
+        const mm = String(parsedDate.getMonth() + 1).padStart(2, '0');
+        const yyyy = parsedDate.getFullYear();
+        monthsSet.add(`${yyyy}-${mm}`);
+      }
+    });
+
+    return Array.from(monthsSet).sort();
+  }, [events]);
+
   const table = useReactTable({
     data: events || [],
     columns: filteredColumns,
@@ -334,7 +365,7 @@ const Events = () => {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
         {/* Table Header Controls */}
         <div className="p-4 border-b border-gray-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-gray-50/50">
-          <div className="relative w-full lg:w-72 shrink-0">
+          <div className="relative w-full lg:w-64 shrink-0">
             <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
               <FaSearch />
             </span>
@@ -347,14 +378,15 @@ const Events = () => {
             />
           </div>
           
-          <div className="flex flex-wrap gap-3 w-full lg:w-auto">
+          <div className="grid grid-cols-2 md:flex md:flex-wrap gap-3 w-full lg:w-auto lg:justify-end">
             <select
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white"
+              className="w-full md:w-40 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white truncate"
               value={(table.getColumn('college')?.getFilterValue() as string) ?? ''}
               onChange={e => {
                 table.getColumn('college')?.setFilterValue(e.target.value || undefined);
                 table.getColumn('department')?.setFilterValue(undefined);
               }}
+              title={(table.getColumn('college')?.getFilterValue() as string) || 'All Colleges'}
             >
               <option value="">All Colleges</option>
               {Array.from(new Set(events?.map((e: any) => e.college).filter(Boolean))).map((c: any) => (
@@ -363,9 +395,10 @@ const Events = () => {
             </select>
 
             <select
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white"
+              className="w-full md:w-44 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white truncate"
               value={(table.getColumn('department')?.getFilterValue() as string) ?? ''}
               onChange={e => table.getColumn('department')?.setFilterValue(e.target.value || undefined)}
+              title={(table.getColumn('department')?.getFilterValue() as string) || 'All Departments'}
             >
               <option value="">All Departments</option>
               {Array.from(new Set(
@@ -382,7 +415,7 @@ const Events = () => {
             </select>
 
             <select
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white"
+              className="w-full md:w-36 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white truncate"
               value={(table.getColumn('status')?.getFilterValue() as string) ?? ''}
               onChange={e => table.getColumn('status')?.setFilterValue(e.target.value || undefined)}
             >
@@ -393,27 +426,22 @@ const Events = () => {
             </select>
 
             <select
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white"
+              className="w-full md:w-44 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white truncate"
               value={(table.getColumn('date')?.getFilterValue() as string) ?? ''}
               onChange={e => table.getColumn('date')?.setFilterValue(e.target.value || undefined)}
             >
               <option value="">All Months</option>
-              <option value="1">January</option>
-              <option value="2">February</option>
-              <option value="3">March</option>
-              <option value="4">April</option>
-              <option value="5">May</option>
-              <option value="6">June</option>
-              <option value="7">July</option>
-              <option value="8">August</option>
-              <option value="9">September</option>
-              <option value="10">October</option>
-              <option value="11">November</option>
-              <option value="12">December</option>
+              {availableMonths.map(my => {
+                const [year, month] = my.split('-');
+                const monthName = new Date(parseInt(year), parseInt(month) - 1, 1).toLocaleString('default', { month: 'long' });
+                return (
+                  <option key={my} value={my}>{`${monthName} ${year}`}</option>
+                );
+              })}
             </select>
 
             <select
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white font-medium"
+              className="w-full md:w-44 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-srm-primary bg-white font-medium col-span-2 md:col-span-1 truncate"
               value={
                 table.getState().sorting[0] 
                   ? `${table.getState().sorting[0].id}_${table.getState().sorting[0].desc ? 'desc' : 'asc'}`

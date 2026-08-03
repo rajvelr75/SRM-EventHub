@@ -12,6 +12,7 @@ import webhookRoutes from './routes/webhook.routes';
 import authRoutes from './routes/auth.routes';
 import eventRoutes from './routes/events.routes';
 import importRoutes from './routes/import.routes';
+import usersRoutes from './routes/users.routes';
 
 dotenv.config();
 
@@ -125,6 +126,7 @@ io.on('connection', (socket) => {
  * Routes
  */
 app.use('/api/auth', authRoutes);
+app.use('/api/users', usersRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/import', importRoutes);
 app.use('/api/webhook', webhookRoutes);

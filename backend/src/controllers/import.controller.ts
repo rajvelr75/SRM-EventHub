@@ -135,7 +135,7 @@ export const confirmImport = async (req: AuthRequest, res: Response) => {
 
     if (newEventRows.length > 0) {
       await GoogleSheetsService.appendRows('Events', newEventRows);
-      await GoogleSheetsService.appendRows('EventMappings', newMappingRows);
+      await GoogleSheetsService.appendRows('EventIDs', newMappingRows);
       io.emit('sheet_updated', { sheetName: 'Events', timestamp: now });
     }
 

@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { FaSpinner } from 'react-icons/fa';
 
 interface ProtectedRouteProps {
-  allowedRoles?: ('ADMIN' | 'VIEWER')[];
+  allowedRoles?: ('ADMIN' | 'VIEWER' | 'SuperAdmin')[];
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) => {

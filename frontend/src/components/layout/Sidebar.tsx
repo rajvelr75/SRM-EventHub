@@ -1,7 +1,9 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { FaTimes, FaCalendarAlt, FaTable, FaFileImport, FaHome } from 'react-icons/fa';
+import { FaTimes, FaCalendarAlt, FaTable, FaFileImport, FaHome, FaUsers, FaKey } from 'react-icons/fa';
 import clsx from 'clsx';
+import { useState } from 'react';
+import SuperAdminResetPasswordModal from '../users/SuperAdminResetPasswordModal';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -10,12 +12,14 @@ interface SidebarProps {
 
 const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
   const { user } = useAuth();
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
 
   const navItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: <FaHome />, roles: ['ADMIN', 'VIEWER'] },
-    { name: 'Events Table', path: '/events', icon: <FaTable />, roles: ['ADMIN', 'VIEWER'] },
-    { name: 'Calendar', path: '/calendar', icon: <FaCalendarAlt />, roles: ['ADMIN', 'VIEWER'] },
-    { name: 'Import Events', path: '/import', icon: <FaFileImport />, roles: ['ADMIN'] },
+    { name: 'Dashboard', path: '/dashboard', icon: <FaHome />, roles: ['ADMIN', 'VIEWER', 'SuperAdmin'] },
+    { name: 'Events Table', path: '/events', icon: <FaTable />, roles: ['ADMIN', 'VIEWER', 'SuperAdmin'] },
+    { name: 'Calendar', path: '/calendar', icon: <FaCalendarAlt />, roles: ['ADMIN', 'VIEWER', 'SuperAdmin'] },
+    { name: 'Import Events', path: '/import', icon: <FaFileImport />, roles: ['ADMIN', 'SuperAdmin'] },
+    { name: 'Manage Users', path: '/users', icon: <FaUsers />, roles: ['SuperAdmin'] },
   ];
 
   return (
@@ -68,15 +72,28 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
       </nav>
 
       <div className="p-4 border-t border-white/10">
-        <div className="bg-black/10 rounded-lg p-3 text-sm">
-          <p className="text-white/70">Logged in as</p>
-          <p className="font-semibold">{user?.fullName}</p>
-          <span className="inline-block mt-1 px-2 py-0.5 bg-srm-gold/20 text-srm-gold text-xs rounded-full uppercase">
-            {user?.role}
-          </span>
+        <div className="bg-black/10 rounded-lg p-3 text-sm flex flex-col justify-between h-full">
+          <div>
+            <p className="text-white/70">Logged in as</p>
+            <p className="font-semibold text-lg">{user?.fullName}</p>
+          </div>
+          {user?.role === 'SuperAdmin' && (
+            <button
+              onClick={() => setIsResetModalOpen(true)}
+              className="mt-3 w-full flex items-center justify-center space-x-2 bg-white/10 hover:bg-white/20 text-white py-1.5 rounded-md transition-colors text-xs font-medium"
+            >
+              <FaKey />
+              <span>Change Password</span>
+            </button>
+          )}
         </div>
       </div>
       </div>
+
+      <SuperAdminResetPasswordModal 
+        isOpen={isResetModalOpen}
+        onClose={() => setIsResetModalOpen(false)}
+      />
     </>
   );
 };

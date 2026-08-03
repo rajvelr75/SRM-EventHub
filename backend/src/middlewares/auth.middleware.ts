@@ -27,8 +27,15 @@ export const authenticate = (req: AuthRequest, res: Response, next: NextFunction
 };
 
 export const authorizeAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
-  if (req.user?.role !== 'ADMIN') {
+  if (req.user?.role !== 'ADMIN' && req.user?.role !== 'SuperAdmin') {
     return res.status(403).json({ success: false, error: 'Forbidden: Admin access required.' });
+  }
+  next();
+};
+
+export const authorizeSystemAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
+  if (req.user?.role !== 'SuperAdmin') {
+    return res.status(403).json({ success: false, error: 'Forbidden: SuperAdmin access required.' });
   }
   next();
 };

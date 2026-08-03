@@ -9,8 +9,8 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Events from './pages/Events';
 import ImportWizard from './pages/ImportWizard';
-
 import CalendarView from './pages/CalendarView';
+import Users from './pages/Users';
 
 const queryClient = new QueryClient();
 
@@ -33,8 +33,13 @@ function App() {
                   <Route path="/events" element={<Events />} />
                   <Route path="/calendar" element={<CalendarView />} />
                   {/* Admin Only Routes */}
-                  <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+                  <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'SuperAdmin']} />}>
                     <Route path="/import" element={<ImportWizard />} />
+                  </Route>
+
+                  {/* SuperAdmin Only Routes */}
+                  <Route element={<ProtectedRoute allowedRoles={['SuperAdmin']} />}>
+                    <Route path="/users" element={<Users />} />
                   </Route>
 
                   {/* Default redirect inside layout */}

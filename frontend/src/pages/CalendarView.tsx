@@ -4,7 +4,7 @@ import 'react-calendar/dist/Calendar.css';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import api from '../api/axios';
-import { FaSpinner, FaCalendarDay, FaMapMarkerAlt, FaBuilding, FaChalkboardTeacher } from 'react-icons/fa';
+import { FaSpinner, FaCalendarDay, FaMapMarkerAlt, FaChalkboardTeacher } from 'react-icons/fa';
 
 const CalendarView = () => {
   const [date, setDate] = useState<Date>(new Date());
@@ -147,10 +147,15 @@ const CalendarView = () => {
 
       {/* Events List Section */}
       <div className="w-full lg:w-96 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col max-h-[calc(100vh-120px)]">
-        <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center space-x-2">
-          <FaCalendarDay className="text-srm-primary" />
-          <span>{dayjs(date).format('MMMM D, YYYY')}</span>
-        </h2>
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-lg font-bold text-gray-800 flex items-center space-x-2">
+            <FaCalendarDay className="text-srm-primary" />
+            <span>{dayjs(date).format('MMMM D, YYYY')}</span>
+          </h2>
+          <span className="bg-gray-100 text-gray-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-gray-200">
+            Total: {selectedDateEvents.length}
+          </span>
+        </div>
         
         <div className="flex-1 overflow-y-auto pr-2 space-y-4">
           {selectedDateEvents.length === 0 ? (
@@ -173,7 +178,6 @@ const CalendarView = () => {
                 
                 <div className="space-y-2 mt-3 text-xs text-gray-600">
                   <div className="flex items-start space-x-2">
-                    <FaBuilding className="text-gray-400 mt-0.5 shrink-0" />
                     <span><strong className="font-medium text-gray-700">{event.college}</strong> - {event.department}</span>
                   </div>
                   
