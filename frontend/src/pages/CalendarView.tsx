@@ -4,7 +4,7 @@ import 'react-calendar/dist/Calendar.css';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import api from '../api/axios';
-import { FaSpinner, FaCalendarDay, FaMapMarkerAlt, FaChalkboardTeacher } from 'react-icons/fa';
+import { FaSpinner, FaCalendarDay, FaChalkboardTeacher } from 'react-icons/fa';
 
 const CalendarView = () => {
   const [date, setDate] = useState<Date>(new Date());
