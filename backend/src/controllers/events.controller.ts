@@ -21,7 +21,7 @@ export const getAllEvents = async (req: Request, res: Response) => {
         college: row[1] || '',
         department: row[2] || '',
         date: row[3] || '',
-        status: row[4] || 'Planned',
+        status: (row[5] && row[5].trim() !== '') ? 'Completed' : (row[4] || 'Planned'),
         link: row[5] || '',
         doneBy: row[6] || ''
       };
@@ -44,7 +44,7 @@ export const createEvent = async (req: AuthRequest, res: Response) => {
       event.college,
       event.department,
       event.date,
-      event.status || 'Planned',
+      (event.link && event.link.trim() !== '') ? 'Completed' : (event.status || 'Planned'),
       event.link || '',
       event.doneBy || ''
     ];
@@ -89,7 +89,7 @@ export const updateEvent = async (req: AuthRequest, res: Response) => {
       updates.college !== undefined ? updates.college : existingEventRow[1],
       updates.department !== undefined ? updates.department : existingEventRow[2],
       updates.date !== undefined ? updates.date : existingEventRow[3],
-      updates.status !== undefined ? updates.status : existingEventRow[4],
+      (updates.link !== undefined ? (updates.link.trim() !== '' ? 'Completed' : updates.status || existingEventRow[4] || 'Planned') : ((existingEventRow[5] || '').trim() !== '' ? 'Completed' : updates.status || existingEventRow[4])),
       updates.link !== undefined ? updates.link : (existingEventRow[5] || ''),
       updates.doneBy !== undefined ? updates.doneBy : (existingEventRow[6] || '')
     ];

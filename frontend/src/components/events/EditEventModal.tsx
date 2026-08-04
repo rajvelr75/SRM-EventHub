@@ -146,6 +146,7 @@ const EditEventModal = ({ event, isOpen, onClose, onSave, isSaving }: EditEventM
                   >
                     <option value="Planned">Planned</option>
                     <option value="Happening">Happening</option>
+                    <option value="Completed">Completed</option>
                     <option value="Cancelled">Cancelled</option>
                   </select>
                 </div>
@@ -161,7 +162,14 @@ const EditEventModal = ({ event, isOpen, onClose, onSave, isSaving }: EditEventM
                   <input 
                     type="text" 
                     value={formData.link} 
-                    onChange={e => setFormData({...formData, link: e.target.value})}
+                    onChange={e => {
+                      const val = e.target.value;
+                      setFormData({
+                        ...formData, 
+                        link: val,
+                        status: val.trim() !== '' ? 'Completed' : formData.status
+                      });
+                    }}
                     placeholder="https://..."
                     className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-srm-primary focus:ring-2 focus:ring-srm-primary/20 outline-none transition-all"
                   />

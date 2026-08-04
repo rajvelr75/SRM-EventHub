@@ -225,6 +225,7 @@ const Events = () => {
           >
             <option value="Planned">Planned</option>
             <option value="Happening">Happening</option>
+            <option value="Completed">Completed</option>
             <option value="Cancelled">Cancelled</option>
           </select>
         );
@@ -420,7 +421,7 @@ const Events = () => {
               onChange={e => table.getColumn('status')?.setFilterValue(e.target.value || undefined)}
             >
               <option value="">All Statuses</option>
-              {['Planned', 'Happening', 'Cancelled'].map(s => (
+              {['Planned', 'Happening', 'Completed', 'Cancelled'].map(s => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>

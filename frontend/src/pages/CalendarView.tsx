@@ -33,9 +33,9 @@ const CalendarView = () => {
     if (startDateStr.includes(' to ')) {
       startDateStr = startDateStr.split(' to ')[0].trim();
     }
-    
+
     let parsedDate = new Date(startDateStr);
-    
+
     // Check if DD/MM/YYYY
     const parts = startDateStr.split(/[\/\-]/);
     if (parts.length >= 3) {
@@ -44,12 +44,12 @@ const CalendarView = () => {
       const year = parseInt(parts[2], 10);
       parsedDate = new Date(year, month, day);
     }
-    
+
     return { ...e, parsedDate };
   }).filter((e: any) => !isNaN(e.parsedDate.getTime()));
 
   // Find events for the currently selected date
-  const selectedDateEvents = parsedEvents.filter((e: any) => 
+  const selectedDateEvents = parsedEvents.filter((e: any) =>
     e.parsedDate.getDate() === date.getDate() &&
     e.parsedDate.getMonth() === date.getMonth() &&
     e.parsedDate.getFullYear() === date.getFullYear()
@@ -58,12 +58,12 @@ const CalendarView = () => {
   // Custom tile content to show dots for days with events
   const tileContent = ({ date: tileDate, view }: any) => {
     if (view === 'month') {
-      const dayEvents = parsedEvents.filter((e: any) => 
+      const dayEvents = parsedEvents.filter((e: any) =>
         e.parsedDate.getDate() === tileDate.getDate() &&
         e.parsedDate.getMonth() === tileDate.getMonth() &&
         e.parsedDate.getFullYear() === tileDate.getFullYear()
       );
-      
+
       if (dayEvents.length > 0) {
         return (
           <div className="flex justify-center mt-1 space-x-1">
@@ -156,7 +156,7 @@ const CalendarView = () => {
             Total: {selectedDateEvents.length}
           </span>
         </div>
-        
+
         <div className="flex-1 overflow-y-auto pr-2 space-y-4">
           {selectedDateEvents.length === 0 ? (
             <div className="text-center text-gray-500 py-10">
@@ -167,37 +167,36 @@ const CalendarView = () => {
               <div key={event.id} className="p-4 rounded-xl border border-gray-100 bg-gray-50 hover:bg-gray-100 transition-colors shadow-sm">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-gray-800 text-base">{event.name}</h3>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase ${
-                    event.status === 'Planned' ? 'bg-blue-100 text-blue-700' :
-                    event.status === 'Happening' ? 'bg-emerald-100 text-emerald-700' :
-                    'bg-red-100 text-red-700'
-                  }`}>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase ${event.status === 'Planned' ? 'bg-blue-100 text-blue-700' :
+                      event.status === 'Happening' ? 'bg-emerald-100 text-emerald-700' :
+                        event.status === 'Completed' ? 'bg-indigo-100 text-indigo-700' :
+                          'bg-red-100 text-red-700'
+                    }`}>
                     {event.status}
                   </span>
                 </div>
-                
+
                 <div className="space-y-2 mt-3 text-xs text-gray-600">
                   <div className="flex items-start space-x-2">
                     <span><strong className="font-medium text-gray-700">{event.college}</strong> - {event.department}</span>
                   </div>
-                  
+
                   {event.doneBy && (
                     <div className="flex items-center space-x-2">
                       <FaChalkboardTeacher className="text-gray-400 shrink-0" />
                       <span>Coordinator: {event.doneBy}</span>
                     </div>
                   )}
-                  
+
                   {event.link && (
                     <div className="mt-3 pt-3 border-t border-gray-200">
-                      <a 
-                        href={event.link} 
-                        target="_blank" 
+                      <a
+                        href={event.link}
+                        target="_blank"
                         rel="noopener noreferrer"
                         className="text-srm-primary font-medium hover:underline flex items-center space-x-1"
                       >
-                        <FaMapMarkerAlt />
-                        <span>View Details / Link</span>
+                        <span>Open Event Page</span>
                       </a>
                     </div>
                   )}

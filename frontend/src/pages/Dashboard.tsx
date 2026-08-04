@@ -30,9 +30,9 @@ const Dashboard = () => {
     if (startDateStr.includes(' to ')) {
       startDateStr = startDateStr.split(' to ')[0].trim();
     }
-    
+
     let parsedDate = new Date(startDateStr);
-    
+
     // Check if DD/MM/YYYY
     const parts = startDateStr.split(/[\/\-]/);
     if (parts.length >= 3) {
@@ -41,7 +41,7 @@ const Dashboard = () => {
       const year = parseInt(parts[2], 10);
       parsedDate = new Date(year, month, day);
     }
-    
+
     return { ...e, parsedDate };
   }).filter((e: any) => !isNaN(e.parsedDate.getTime()));
 
@@ -57,7 +57,7 @@ const Dashboard = () => {
     const col = e.college || 'Other';
     collegeMap[col] = (collegeMap[col] || 0) + 1;
   });
-  
+
   const collegeData = Object.keys(collegeMap).map(key => ({
     name: key,
     count: collegeMap[key]
@@ -76,7 +76,7 @@ const Dashboard = () => {
   // Upcoming Events
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  
+
   const upcomingEvents = parsedEvents
     .filter((e: any) => e.parsedDate >= today)
     .sort((a: any, b: any) => a.parsedDate.getTime() - b.parsedDate.getTime())
@@ -101,7 +101,7 @@ const Dashboard = () => {
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+
         {/* Left Column: Chart */}
         <div className="lg:col-span-2">
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 min-h-[300px]">
@@ -110,9 +110,9 @@ const Dashboard = () => {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={collegeData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E8E8E8" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#6b7280'}} />
-                  <YAxis axisLine={false} tickLine={false} tick={{fill: '#6b7280'}} />
-                  <Tooltip cursor={{fill: '#f3f4f6'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
+                  <Tooltip cursor={{ fill: '#f3f4f6' }} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
                   <Bar dataKey="count" fill="#0d47a1" radius={[4, 4, 0, 0]} barSize={40} />
                 </BarChart>
               </ResponsiveContainer>
@@ -126,7 +126,7 @@ const Dashboard = () => {
             <h2 className="text-gray-900 font-bold text-base">Upcoming Events</h2>
             <a href="/events" className="text-[#0d47a1] text-sm hover:underline font-medium">View All</a>
           </div>
-          
+
           <div className="p-4 overflow-y-auto space-y-3">
             {upcomingEvents.length === 0 ? (
               <div className="text-center text-gray-500 py-10 flex flex-col items-center">
@@ -141,18 +141,32 @@ const Dashboard = () => {
                     <span className="text-lg font-bold leading-tight">{dayjs(event.parsedDate).format('DD')}</span>
                     <span className="text-[10px] font-bold uppercase tracking-wider">{dayjs(event.parsedDate).format('MMM')}</span>
                   </div>
-                  
+
                   {/* Details */}
                   <div className="flex-1 min-w-0 flex flex-col justify-center">
                     <h3 className="text-sm font-bold text-gray-900 truncate" title={event.name}>{event.name}</h3>
                     <p className="text-[11px] text-gray-500 truncate mt-0.5">
                       {event.department} • {event.college}
                     </p>
-                    
-                    <div className="flex gap-2 mt-2">
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-yellow-100 text-yellow-800">
+
+                    <div className="flex gap-2 mt-2 items-center">
+                      <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${event.status === 'Planned' ? 'bg-blue-100 text-blue-800' :
+                          event.status === 'Happening' ? 'bg-green-100 text-green-800' :
+                            event.status === 'Completed' ? 'bg-indigo-100 text-indigo-800' :
+                              'bg-red-100 text-red-800'
+                        }`}>
                         {event.status}
                       </span>
+                      {event.link && (
+                        <a
+                          href={event.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
+                        >
+                          Open Event Page
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -160,7 +174,7 @@ const Dashboard = () => {
             )}
           </div>
         </div>
-        
+
       </div>
     </div>
   );
