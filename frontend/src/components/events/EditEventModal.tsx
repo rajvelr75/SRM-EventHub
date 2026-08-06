@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import dayjs from 'dayjs';
 import { FaTimes, FaSpinner, FaEdit, FaTag, FaUniversity, FaBuilding, FaCalendarAlt, FaLink, FaChalkboardTeacher } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -15,17 +16,55 @@ const EditEventModal = ({ event, isOpen, onClose, onSave, isSaving }: EditEventM
 
   useEffect(() => {
     if (event) {
+      let startD = '';
+      let endD = '';
+      if (event.date) {
+        const parts = event.date.split(' - ');
+        if (parts[0]) {
+          const dParts = parts[0].trim().split('/');
+          if (dParts.length === 3) startD = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+        }
+        if (parts.length > 1 && parts[1]) {
+          const dParts = parts[1].trim().split('/');
+          if (dParts.length === 3) endD = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+        }
+      }
+
       setFormData({
         name: event.name || '',
         college: event.college || '',
         department: event.department || '',
-        date: event.date || '',
+        startDate: startD,
+        endDate: endD,
         link: event.link || '',
         status: event.status || 'Planned',
         doneBy: event.doneBy || ''
       });
     }
   }, [event]);
+
+  const handleSave = () => {
+    let finalDate = '';
+    if (formData.startDate) {
+      const startStr = dayjs(formData.startDate).format('DD/MM/YYYY');
+      finalDate = startStr;
+      if (formData.endDate) {
+         const endStr = dayjs(formData.endDate).format('DD/MM/YYYY');
+         finalDate = `${startStr} - ${endStr}`;
+      }
+    }
+
+    const payload = {
+      id: event.id,
+      ...formData,
+      date: finalDate
+    };
+    
+    delete payload.startDate;
+    delete payload.endDate;
+
+    onSave(payload);
+  };
 
   if (!isOpen || !event) return null;
 
@@ -120,21 +159,40 @@ const EditEventModal = ({ event, isOpen, onClose, onSave, isSaving }: EditEventM
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {/* Date */}
+                {/* Start Date */}
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Date / Duration</label>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Start Date</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
                       <FaCalendarAlt />
                     </div>
                     <input 
-                      type="text" 
-                      value={formData.date} 
-                      onChange={e => setFormData({...formData, date: e.target.value})}
-                      className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-srm-primary focus:ring-2 focus:ring-srm-primary/20 outline-none transition-all"
+                      type="date" 
+                      value={formData.startDate} 
+                      onChange={e => setFormData({...formData, startDate: e.target.value})}
+                      className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-srm-primary focus:ring-2 focus:ring-srm-primary/20 outline-none transition-all cursor-pointer"
                     />
                   </div>
                 </div>
+                
+                {/* End Date */}
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">End Date (Optional)</label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                      <FaCalendarAlt />
+                    </div>
+                    <input 
+                      type="date" 
+                      value={formData.endDate} 
+                      onChange={e => setFormData({...formData, endDate: e.target.value})}
+                      className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-srm-primary focus:ring-2 focus:ring-srm-primary/20 outline-none transition-all cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 
                 {/* Status */}
                 <div>
@@ -212,8 +270,8 @@ const EditEventModal = ({ event, isOpen, onClose, onSave, isSaving }: EditEventM
                 Cancel
               </button>
               <button 
-                onClick={() => onSave({ id: event.id, ...formData })}
-                disabled={isSaving || !formData.name || !formData.college || !formData.department}
+                onClick={handleSave}
+                disabled={isSaving || !formData.name || !formData.college || !formData.department || !formData.startDate}
                 className="px-6 py-2.5 bg-srm-primary text-white rounded-xl text-sm font-semibold flex items-center space-x-2 hover:bg-blue-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
               >
                 {isSaving ? <FaSpinner className="animate-spin" /> : <span>Save Changes</span>}

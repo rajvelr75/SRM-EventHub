@@ -11,6 +11,7 @@ import Events from './pages/Events';
 import ImportWizard from './pages/ImportWizard';
 import CalendarView from './pages/CalendarView';
 import Users from './pages/Users';
+import AddEventPage from './pages/AddEventPage';
 
 const queryClient = new QueryClient();
 
@@ -35,6 +36,7 @@ function App() {
                   {/* Admin Only Routes */}
                   <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'SuperAdmin']} />}>
                     <Route path="/import" element={<ImportWizard />} />
+                    <Route path="/add-event" element={<AddEventPage />} />
                   </Route>
 
                   {/* SuperAdmin Only Routes */}

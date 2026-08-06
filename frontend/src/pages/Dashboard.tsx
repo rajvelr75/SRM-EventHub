@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../api/axios';
 import dayjs from 'dayjs';
@@ -6,6 +7,8 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import clsx from 'clsx';
 
 const Dashboard = () => {
+  const [selectedCollege, setSelectedCollege] = useState<string>('All');
+
   const { data: events, isLoading } = useQuery({
     queryKey: ['events'],
     queryFn: async () => {
@@ -22,7 +25,26 @@ const Dashboard = () => {
     );
   }
 
-  const eList = events || [];
+  const rawEvents = events || [];
+
+  const collegeMap: Record<string, number> = {};
+  rawEvents.forEach((e: any) => {
+    const col = e.college || 'Other';
+    collegeMap[col] = (collegeMap[col] || 0) + 1;
+  });
+
+  const collegeData = Object.keys(collegeMap).map(key => ({
+    name: key,
+    count: collegeMap[key]
+  })).sort((a, b) => b.count - a.count);
+
+  // Extract unique colleges sorted by highest number of events
+  const allColleges = collegeData.map(c => c.name);
+
+  // Filter events based on selected college
+  const eList = selectedCollege === 'All' 
+    ? rawEvents 
+    : rawEvents.filter((e: any) => (e.college || 'Other') === selectedCollege);
 
   // Parse dates correctly
   const parsedEvents = eList.map((e: any) => {
@@ -52,16 +74,7 @@ const Dashboard = () => {
   const completed = eList.filter((e: any) => e.status === 'Completed').length;
   const cancelled = eList.filter((e: any) => e.status === 'Cancelled').length;
 
-  const collegeMap: Record<string, number> = {};
-  eList.forEach((e: any) => {
-    const col = e.college || 'Other';
-    collegeMap[col] = (collegeMap[col] || 0) + 1;
-  });
 
-  const collegeData = Object.keys(collegeMap).map(key => ({
-    name: key,
-    count: collegeMap[key]
-  })).sort((a, b) => b.count - a.count);
 
   const StatCard = ({ title, value, colorClass }: any) => (
     <div className={clsx(
@@ -85,9 +98,25 @@ const Dashboard = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-sm text-gray-500 mt-1">Overview of event workflow and priority tracking</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-sm text-gray-500 mt-1">Overview of event workflow and priority tracking</p>
+        </div>
+        <div>
+          <select
+            value={selectedCollege}
+            onChange={(e) => setSelectedCollege(e.target.value)}
+            className="border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-[#0d47a1] focus:border-[#0d47a1] block w-full p-2.5 bg-white shadow-sm outline-none transition-colors"
+          >
+            <option value="All">All Colleges</option>
+            {allColleges.map((college) => (
+              <option key={college as string} value={college as string}>
+                {college as string}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Top Stats */}

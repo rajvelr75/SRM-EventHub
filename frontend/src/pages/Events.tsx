@@ -10,11 +10,10 @@ import {
   getPaginationRowModel
 } from '@tanstack/react-table';
 import type { ColumnFiltersState } from '@tanstack/react-table';
-import { FaEdit, FaTrash, FaPlus, FaSpinner, FaSearch } from 'react-icons/fa';
+import { FaEdit, FaTrash, FaSpinner, FaSearch } from 'react-icons/fa';
 import api from '../api/axios';
 import { useAuth } from '../contexts/AuthContext';
 import EditEventModal from '../components/events/EditEventModal';
-import AddEventModal from '../components/events/AddEventModal';
 import ConfirmModal from '../components/common/ConfirmModal';
 
 const StatusBadge = ({ status }: { status: string }) => {
@@ -53,7 +52,6 @@ const Events = () => {
 
   const queryClient = useQueryClient();
   const [editingEvent, setEditingEvent] = useState<any | null>(null);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [confirmModalData, setConfirmModalData] = useState<{
     isOpen: boolean;
     title: string;
@@ -64,17 +62,6 @@ const Events = () => {
     title: '',
     message: '',
     onConfirm: () => {}
-  });
-
-  const createMutation = useMutation({
-    mutationFn: async (newEvent: any) => {
-      const res = await api.post('/events', newEvent);
-      return res.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['events'] });
-      setIsAddModalOpen(false);
-    }
   });
 
   const updateMutation = useMutation({
@@ -125,6 +112,24 @@ const Events = () => {
     });
   };
 
+  const parseEventDate = (dateStr: string | null | undefined): Date => {
+    if (!dateStr) return new Date(0);
+    let startDateStr = dateStr.split(' - ')[0].trim();
+    if (startDateStr.includes(' to ')) {
+      startDateStr = startDateStr.split(' to ')[0].trim();
+    }
+    
+    let parsedDate = new Date(startDateStr);
+    const parts = startDateStr.split(/[\/\-]/);
+    if (parts.length >= 3) {
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const year = parseInt(parts[2], 10);
+      parsedDate = new Date(year, month, day);
+    }
+    return isNaN(parsedDate.getTime()) ? new Date(0) : parsedDate;
+  };
+
   const columns = [
     columnHelper.display({
       id: 'select',
@@ -152,7 +157,11 @@ const Events = () => {
     }),
     columnHelper.accessor('name', {
       header: 'Event Name',
-      cell: info => <span className="font-semibold text-gray-800">{info.getValue()}</span>,
+      cell: info => (
+        <div className="max-w-[150px] md:max-w-[250px] whitespace-normal break-words leading-tight">
+          <span className="font-semibold text-gray-800">{info.getValue()}</span>
+        </div>
+      ),
     }),
     columnHelper.accessor('college', {
       header: 'College',
@@ -162,28 +171,18 @@ const Events = () => {
     }),
     columnHelper.accessor('date', {
       header: 'Date',
+      sortingFn: (rowA, rowB, columnId) => {
+        const dateA = parseEventDate(rowA.getValue(columnId) as string);
+        const dateB = parseEventDate(rowB.getValue(columnId) as string);
+        return dateA.getTime() - dateB.getTime();
+      },
       filterFn: (row, columnId, filterValue) => {
         if (!filterValue) return true;
         const cellValue = row.getValue(columnId) as string;
         if (!cellValue) return false;
         
-        // Handle date ranges safely by splitting on ' - ' (with spaces) or ' to '
-        let startDateStr = cellValue.split(' - ')[0].trim();
-        if (startDateStr.includes(' to ')) {
-          startDateStr = startDateStr.split(' to ')[0].trim();
-        }
-        
-        let parsedDate = new Date(startDateStr);
-        // Handle DD/MM/YYYY or DD-MM-YYYY
-        const parts = startDateStr.split(/[\/\-]/);
-        if (parts.length >= 3) {
-          const day = parseInt(parts[0], 10);
-          const month = parseInt(parts[1], 10) - 1;
-          const year = parseInt(parts[2], 10);
-          parsedDate = new Date(year, month, day);
-        }
-        
-        if (isNaN(parsedDate.getTime())) return false;
+        const parsedDate = parseEventDate(cellValue);
+        if (parsedDate.getTime() === 0) return false;
 
         const mm = String(parsedDate.getMonth() + 1).padStart(2, '0');
         const yyyy = parsedDate.getFullYear();
@@ -352,13 +351,7 @@ const Events = () => {
                 <span>Delete Selected ({Object.keys(rowSelection).length})</span>
               </button>
             )}
-            <button 
-              onClick={() => setIsAddModalOpen(true)}
-              className="bg-srm-primary text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 shadow-sm hover:bg-blue-800 transition-colors cursor-pointer"
-            >
-              <FaPlus />
-              <span>Add Event</span>
-            </button>
+
           </div>
         )}
       </div>
@@ -560,13 +553,6 @@ const Events = () => {
         isSaving={updateMutation.isPending}
       />
 
-      {/* Add Modal */}
-      <AddEventModal 
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onAdd={(newEvent) => createMutation.mutate(newEvent)}
-        isAdding={createMutation.isPending}
-      />
 
       <ConfirmModal
         isOpen={confirmModalData.isOpen}
