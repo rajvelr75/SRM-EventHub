@@ -18,7 +18,7 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: <FaHome />, roles: ['ADMIN', 'VIEWER', 'SuperAdmin'] },
     { name: 'Events List', path: '/events', icon: <FaTable />, roles: ['ADMIN', 'VIEWER', 'SuperAdmin'] },
-    { name: 'Add Event', path: '/add-event', icon: <FaPlusCircle />, roles: ['ADMIN', 'VIEWER', 'SuperAdmin'] },
+    { name: 'Add Event', path: '/add-event', icon: <FaPlusCircle />, roles: ['ADMIN', 'SuperAdmin'] },
     { name: 'Events Calendar', path: '/calendar', icon: <FaCalendarAlt />, roles: ['ADMIN', 'VIEWER', 'SuperAdmin'] },
     { name: 'Import Events', path: '/import', icon: <FaFileImport />, roles: ['ADMIN', 'SuperAdmin'] },
     { name: 'Manage Users', path: '/users', icon: <FaUsers />, roles: ['SuperAdmin'] },
