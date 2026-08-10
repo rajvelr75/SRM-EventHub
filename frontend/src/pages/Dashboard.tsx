@@ -42,8 +42,8 @@ const Dashboard = () => {
   const allColleges = collegeData.map(c => c.name);
 
   // Filter events based on selected college
-  const eList = selectedCollege === 'All' 
-    ? rawEvents 
+  const eList = selectedCollege === 'All'
+    ? rawEvents
     : rawEvents.filter((e: any) => (e.college || 'Other') === selectedCollege);
 
   // Parse dates correctly
@@ -69,8 +69,6 @@ const Dashboard = () => {
 
   // Calculate statistics
   const total = eList.length;
-  const planned = eList.filter((e: any) => e.status === 'Planned').length;
-  const happening = eList.filter((e: any) => e.status === 'Happening').length;
   const completed = eList.filter((e: any) => e.status === 'Completed').length;
   const cancelled = eList.filter((e: any) => e.status === 'Cancelled').length;
 
@@ -101,7 +99,6 @@ const Dashboard = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-sm text-gray-500 mt-1">Overview of event workflow and priority tracking</p>
         </div>
         <div>
           <select
@@ -119,12 +116,16 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Top Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      {/* Disclaimer */}
+      <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg">
+        <p className="text-sm text-amber-800">
+          <strong className="font-bold">Internal Use Only:</strong> The information provided on this portal is intended solely for internal communication within SRMIST. Event details are subject to change and should not be externally shared or published without prior authorization.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard title="Total Events" value={total} colorClass="border-t-[#0d47a1]" />
-        <StatCard title="Planned" value={planned} colorClass="border-t-yellow-500" />
-        <StatCard title="Happening" value={happening} colorClass="border-t-green-500" />
-        <StatCard title="Completed" value={completed} colorClass="border-t-blue-400" />
+        <StatCard title="Completed (Updated in Website)" value={completed} colorClass="border-t-blue-400" />
         <StatCard title="Cancelled" value={cancelled} colorClass="border-t-red-500" />
       </div>
 
@@ -182,7 +183,9 @@ const Dashboard = () => {
                       <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${event.status === 'Planned' ? 'bg-blue-100 text-blue-800' :
                           event.status === 'Happening' ? 'bg-green-100 text-green-800' :
                             event.status === 'Completed' ? 'bg-indigo-100 text-indigo-800' :
-                              'bg-red-100 text-red-800'
+                              event.status === 'Postponed' ? 'bg-orange-100 text-orange-800' :
+                                event.status === 'Event Series' ? 'bg-purple-100 text-purple-800' :
+                                  'bg-red-100 text-red-800'
                         }`}>
                         {event.status}
                       </span>

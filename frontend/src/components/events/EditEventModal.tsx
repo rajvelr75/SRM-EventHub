@@ -206,6 +206,8 @@ const EditEventModal = ({ event, isOpen, onClose, onSave, isSaving }: EditEventM
                     <option value="Happening">Happening</option>
                     <option value="Completed">Completed</option>
                     <option value="Cancelled">Cancelled</option>
+                    <option value="Postponed">Postponed</option>
+                    <option value="Event Series">Event Series</option>
                   </select>
                 </div>
               </div>

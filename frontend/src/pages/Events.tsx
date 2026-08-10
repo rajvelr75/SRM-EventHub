@@ -22,7 +22,8 @@ const StatusBadge = ({ status }: { status: string }) => {
     'Happening': 'bg-emerald-100 text-emerald-700',
     'Completed': 'bg-indigo-100 text-indigo-700',
     'Cancelled': 'bg-red-100 text-red-700',
-    'Postponed': 'bg-amber-100 text-amber-700',
+    'Postponed': 'bg-orange-100 text-orange-700',
+    'Event Series': 'bg-purple-100 text-purple-700',
   };
 
   const badgeClass = colors[status] || 'bg-gray-100 text-gray-700';
@@ -226,6 +227,8 @@ const Events = () => {
             <option value="Happening">Happening</option>
             <option value="Completed">Completed</option>
             <option value="Cancelled">Cancelled</option>
+            <option value="Postponed">Postponed</option>
+            <option value="Event Series">Event Series</option>
           </select>
         );
       }
@@ -414,7 +417,7 @@ const Events = () => {
               onChange={e => table.getColumn('status')?.setFilterValue(e.target.value || undefined)}
             >
               <option value="">All Statuses</option>
-              {['Planned', 'Happening', 'Completed', 'Cancelled'].map(s => (
+              {['Planned', 'Happening', 'Completed', 'Cancelled', 'Postponed', 'Event Series'].map(s => (
                 <option key={s} value={s}>{s}</option>
               ))}
             </select>

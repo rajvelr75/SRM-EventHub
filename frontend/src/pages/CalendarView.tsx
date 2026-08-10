@@ -8,6 +8,7 @@ import { FaSpinner, FaCalendarDay, FaChalkboardTeacher } from 'react-icons/fa';
 
 const CalendarView = () => {
   const [date, setDate] = useState<Date>(new Date());
+  const [selectedCollege, setSelectedCollege] = useState<string>('All');
 
   const { data: events, isLoading } = useQuery({
     queryKey: ['events'],
@@ -25,7 +26,24 @@ const CalendarView = () => {
     );
   }
 
-  const eList = events || [];
+  const rawEvents = events || [];
+
+  const collegeMap: Record<string, number> = {};
+  rawEvents.forEach((e: any) => {
+    const col = e.college || 'Other';
+    collegeMap[col] = (collegeMap[col] || 0) + 1;
+  });
+
+  const collegeData = Object.keys(collegeMap).map(key => ({
+    name: key,
+    count: collegeMap[key]
+  })).sort((a, b) => b.count - a.count);
+
+  const allColleges = collegeData.map(c => c.name);
+
+  const eList = selectedCollege === 'All'
+    ? rawEvents
+    : rawEvents.filter((e: any) => (e.college || 'Other') === selectedCollege);
 
   // Parse dates correctly based on the exact same logic used in Events.tsx filterFn
   const parsedEvents = eList.map((e: any) => {
@@ -152,9 +170,23 @@ const CalendarView = () => {
             <FaCalendarDay className="text-srm-primary" />
             <span>{dayjs(date).format('MMMM D, YYYY')}</span>
           </h2>
-          <span className="bg-gray-100 text-gray-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-gray-200">
-            Total: {selectedDateEvents.length}
-          </span>
+          <div className="flex items-center space-x-3">
+            <select
+              value={selectedCollege}
+              onChange={(e) => setSelectedCollege(e.target.value)}
+              className="text-xs border border-gray-300 rounded-md px-2 py-1 text-gray-700 focus:outline-none focus:border-srm-primary"
+            >
+              <option value="All">All Colleges</option>
+              {allColleges.map((college) => (
+                <option key={college} value={college}>
+                  {college}
+                </option>
+              ))}
+            </select>
+            <span className="bg-gray-100 text-gray-700 text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-gray-200 whitespace-nowrap">
+              Total: {selectedDateEvents.length}
+            </span>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto pr-2 space-y-4">
@@ -167,10 +199,13 @@ const CalendarView = () => {
               <div key={event.id} className="p-4 rounded-xl border border-gray-100 bg-gray-50 hover:bg-gray-100 transition-colors shadow-sm">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-gray-800 text-base">{event.name}</h3>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase ${event.status === 'Planned' ? 'bg-blue-100 text-blue-700' :
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase ${
+                      event.status === 'Planned' ? 'bg-blue-100 text-blue-700' :
                       event.status === 'Happening' ? 'bg-emerald-100 text-emerald-700' :
-                        event.status === 'Completed' ? 'bg-indigo-100 text-indigo-700' :
-                          'bg-red-100 text-red-700'
+                      event.status === 'Completed' ? 'bg-indigo-100 text-indigo-700' :
+                      event.status === 'Postponed' ? 'bg-orange-100 text-orange-700' :
+                      event.status === 'Event Series' ? 'bg-purple-100 text-purple-700' :
+                      'bg-red-100 text-red-700'
                     }`}>
                     {event.status}
                   </span>
