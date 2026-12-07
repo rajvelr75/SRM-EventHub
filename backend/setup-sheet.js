@@ -144,7 +144,8 @@ async function setup() {
                   values: [
                     { userEnteredValue: 'Rahul' },
                     { userEnteredValue: 'Dinesh' },
-                    { userEnteredValue: 'Rajvel' }
+                    { userEnteredValue: 'Rajvel' },
+                    { userEnteredValue: 'Rakesh' }
                   ]
                 },
                 showCustomUi: true,

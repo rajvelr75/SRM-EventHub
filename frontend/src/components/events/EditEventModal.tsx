@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import dayjs from 'dayjs';
 import { FaTimes, FaSpinner, FaEdit, FaTag, FaUniversity, FaBuilding, FaCalendarAlt, FaLink, FaChalkboardTeacher } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
+import { COORDINATORS } from '../../constants/coordinators';
 
 interface EditEventModalProps {
   event: any | null;
@@ -254,9 +255,11 @@ const EditEventModal = ({ event, isOpen, onClose, onSave, isSaving }: EditEventM
                       className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-srm-primary focus:ring-2 focus:ring-srm-primary/20 outline-none transition-all cursor-pointer"
                     >
                       <option value="">Select Coordinator...</option>
-                      <option value="Rahul">Rahul</option>
-                      <option value="Dinesh">Dinesh</option>
-                      <option value="Rajvel">Rajvel</option>
+                      {COORDINATORS.map((coordinator) => (
+                        <option key={coordinator} value={coordinator}>
+                          {coordinator}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </motion.div>
